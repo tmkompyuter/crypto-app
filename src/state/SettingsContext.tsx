@@ -37,7 +37,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     cardAlt: '#EEF2F8',
     text: '#101828',
     muted: '#667085',
-    primary: '#2E5AAC',
+    primary: '#0A7A45',
     primaryText: '#FFFFFF',
     border: '#DCE3EE',
     danger: '#C0392B',
@@ -46,18 +46,18 @@ export const PALETTES: Record<ThemeName, Palette> = {
     gridCell: '#E4EBF6',
   },
   dark: {
-    bg: '#0E1116',
-    card: '#171C24',
-    cardAlt: '#1F2630',
-    text: '#F2F5F9',
-    muted: '#98A2B3',
-    primary: '#7BA5F5',
-    primaryText: '#0E1116',
-    border: '#2A3341',
-    danger: '#FF7B72',
-    warn: '#F5B84A',
-    ok: '#4ADE80',
-    gridCell: '#232C38',
+    bg: '#05080A',
+    card: '#0B1210',
+    cardAlt: '#111C18',
+    text: '#E6FFF2',
+    muted: '#7FA593',
+    primary: '#39FF88',
+    primaryText: '#02150B',
+    border: '#1C3A2C',
+    danger: '#FF5C7A',
+    warn: '#FFD166',
+    ok: '#39FF88',
+    gridCell: '#0F231A',
   },
 };
 
@@ -78,7 +78,7 @@ const THEME_KEY = 'crypto.theme';
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>('tk');
-  const [theme, setThemeState] = useState<ThemeName>('light');
+  const [theme, setThemeState] = useState<ThemeName>('dark');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

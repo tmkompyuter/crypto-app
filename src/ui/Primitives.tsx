@@ -231,12 +231,12 @@ export function ResultBox({
       <View
         style={[
           styles.resultBox,
-          { backgroundColor: palette.cardAlt, borderColor: palette.border },
+          { backgroundColor: palette.gridCell, borderColor: palette.primary },
         ]}
       >
         <Text
           selectable
-          style={[styles.resultText, { color: palette.text }]}
+          style={[styles.resultText, { color: palette.primary }]}
         >
           {value}
         </Text>
@@ -305,7 +305,7 @@ export function Grid({ rows }: { rows: string[][] }) {
                 },
               ]}
             >
-              <Text style={[styles.gridText, { color: palette.text }]}>{cell}</Text>
+              <Text style={[styles.gridText, { color: palette.primary }]}>{cell}</Text>
             </View>
           ))}
         </View>
@@ -324,7 +324,7 @@ export function StepList({ steps }: { steps: Step[] }) {
           key={`${step.key}-${i}`}
           style={[
             styles.stepBox,
-            { borderColor: palette.border, backgroundColor: palette.card },
+            { borderColor: palette.border, borderLeftColor: palette.primary, backgroundColor: palette.cardAlt },
           ]}
         >
           <Text style={[styles.stepTitle, { color: palette.text }]}>
@@ -361,22 +361,22 @@ const styles = StyleSheet.create({
   flexGrow: { flexGrow: 1 },
   screenInner: { padding: 16, gap: 14 },
   card: {
-    borderRadius: 14,
+    borderRadius: 18,
     borderWidth: 1,
-    padding: 14,
-    gap: 10,
+    padding: 16,
+    gap: 12,
   },
-  title: { fontSize: 22, fontWeight: '700' },
+  title: { fontSize: 24, fontWeight: '800', fontFamily: 'monospace' },
   subtitle: { fontSize: 14, lineHeight: 20 },
   label: { fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600' },
   button: {
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 14,
     alignItems: 'center',
   },
-  buttonText: { fontSize: 15, fontWeight: '600' },
+  buttonText: { fontSize: 15, fontWeight: '700', fontFamily: 'monospace', letterSpacing: 0.5 },
   input: {
     borderWidth: 1,
     borderRadius: 10,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   gridText: { fontSize: 13, fontFamily: 'monospace' },
-  stepBox: { borderRadius: 10, borderWidth: 1, padding: 12, gap: 8 },
+  stepBox: { borderRadius: 12, borderWidth: 1, borderLeftWidth: 4, padding: 12, gap: 8 },
   stepTitle: { fontSize: 14, fontWeight: '700' },
   stepLine: { fontSize: 13, fontFamily: 'monospace', lineHeight: 19 },
 });
