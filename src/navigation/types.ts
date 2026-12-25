@@ -1,0 +1,10 @@
+import { MethodId } from '../methods/defs';
+import { Step } from '../algorithms/types';
+
+export type RootStackParamList = {
+  Home: undefined;
+  Method: { id: MethodId };
+  Steps: { title: string; steps: Step[] };
+  NoKey: undefined;
+  Settings: undefined;
+};
