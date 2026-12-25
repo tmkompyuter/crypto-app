@@ -78,7 +78,7 @@ export function playfair(
       digraphs.push([padded[i], padded[i + 1]]);
     }
   } else {
-    digraphs = toDigraphs(t);
+    digraphs = toDigraphs(t.replace(/J/g, 'I'));
   }
   steps.push({
     key: 'steps.playfair.digraphs',

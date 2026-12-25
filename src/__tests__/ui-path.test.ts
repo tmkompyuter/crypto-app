@@ -35,3 +35,10 @@ describe('same path as the UI', () => {
     expect(() => run('caesar', { text: 'ABC' })).toThrow('errors.invalidShift');
   });
 });
+
+test('playfair treats J as I before splitting pairs', () => {
+  const r = run('playfair', { text: 'IJ', key: 'EASY' });
+  const x = run('playfair', { text: 'II', key: 'EASY' });
+  expect(r.output).toBe(x.output);
+  expect(r.output).toHaveLength(4);
+});
