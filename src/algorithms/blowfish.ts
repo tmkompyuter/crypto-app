@@ -226,7 +226,8 @@ export function blowfish(
 ): AlgoResult {
   const hexInput = opts.hexInput ?? false;
   const trace = opts.trace ?? true;
-  const noPadding = opts.noPadding ?? false;
+  // hex mode works on raw blocks: no padding added or removed
+  const noPadding = opts.noPadding ?? hexInput;
 
   const keyBytes = hexInput ? hexToBytes(key, 'errors.invalidHex') : utf8Bytes(key);
   if (keyBytes.length === 0) throw new AlgoError('errors.emptyKey');
@@ -251,13 +252,14 @@ export function blowfish(
     if (noPadding && bytes.length % BF_BLOCK !== 0) {
       throw new AlgoError('errors.blowfishCipherLength');
     }
+    // whole hex blocks are used as they are; everything else gets PKCS#7
     const padded = noPadding ? bytes : pkcs7Pad(bytes);
     if (trace && padded.length === BF_BLOCK) {
       const [l0, r0] = blockToWords(padded);
       steps.push({ key: 'steps.blowfish.firstRound' });
       steps.push(...firstRoundTrace(ctx, l0, r0));
     }
-    if (trace) {
+    if (trace && !noPadding) {
       steps.push({
         key: 'steps.blowfish.padding',
         params: { blocks: padded.length / BF_BLOCK },

@@ -143,7 +143,7 @@ export default function MethodScreen({
               }
               autoCapitalize="none"
             />
-            {method.hasDecrypt && method.id !== 'sha256' ? (
+            {method.id === 'aes' || method.id === 'blowfish' ? (
               <ToggleRow
                 label={t('common.hexInput')}
                 value={hexInput}

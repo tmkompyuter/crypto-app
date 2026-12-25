@@ -66,7 +66,7 @@ const tk: Dict = {
   'method.rsaE': 'Açyk eksponenta e',
   'method.rsaN': 'Modul n',
   'method.rsaD': 'Gizlin eksponenta d',
-  'method.rsaMessage': 'Habarlaşyk (san ýa-da tekst)',
+  'method.rsaMessage': 'Habar (san ýa-da tekst)',
   'method.rsaMessagePlaceholder': 'meselem 65',
   'method.rsaGenerate': 'Açar gur',
   'method.rsaUsePair': 'p, q, e — ädimler üçin; n we d — açmak üçin',
@@ -161,7 +161,7 @@ const tk: Dict = {
   'steps.rsa.privateKey': '6. Gizlin açar (n, d)',
   'steps.rsa.setupEncrypt': 'Şifrleme: c = m^e mod n, n = {n}, e = {exp}',
   'steps.rsa.setupDecrypt': 'Açma: m = c^d mod n, n = {n}, d = {exp}',
-  'steps.rsa.pow': '«Kwadrat we köpeltme» usuly bilen derejelä çykarmak',
+  'steps.rsa.pow': '«Kwadrat we köpeltme» usuly bilen derejä çykarmak',
   'steps.rsa.cipher': 'Şifrtekst c',
   'steps.rsa.plain': 'Açyk tekst m',
 

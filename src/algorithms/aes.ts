@@ -259,7 +259,8 @@ export function aes128(
 ): AlgoResult {
   const hexInput = opts.hexInput ?? false;
   const trace = opts.trace ?? true;
-  const noPadding = opts.noPadding ?? false;
+  // hex mode works on raw blocks: no padding added or removed
+  const noPadding = opts.noPadding ?? hexInput;
 
   // the key is 16 bytes: hex when the input mode is hex, otherwise UTF-8
   const keyBytes = hexInput
@@ -284,8 +285,9 @@ export function aes128(
     if (noPadding && bytes.length % AES_BLOCK !== 0) {
       throw new AlgoError('errors.aesCipherLength');
     }
+    // whole hex blocks are used as they are; everything else gets PKCS#7
     const padded = noPadding ? bytes : pkcs7Pad(bytes);
-    if (trace) {
+    if (trace && !noPadding) {
       steps.push({
         key: 'steps.aes.padding',
         params: { blocks: padded.length / AES_BLOCK },
@@ -317,11 +319,6 @@ export function aes128(
   const bytes = hexToBytes(text, 'errors.invalidHex');
   if (bytes.length === 0) throw new AlgoError('errors.emptyText');
   if (bytes.length % AES_BLOCK !== 0) throw new AlgoError('errors.aesCipherLength');
-
-  if (trace && bytes.length === AES_BLOCK) {
-    steps.push({ key: 'steps.aes.courseRound' });
-    steps.push(...courseRound(bytes, roundKeys[0]).steps);
-  }
 
   const raw: number[] = [];
   for (let off = 0; off < bytes.length; off += AES_BLOCK) {

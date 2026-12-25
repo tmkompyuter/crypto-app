@@ -11,8 +11,8 @@ import { playfair } from '../algorithms/playfair';
 import { hill, FillMode } from '../algorithms/hill';
 import { railFence } from '../algorithms/railfence';
 import { aes128 } from '../algorithms/aes';
-import { blowfish } from '../algorithms/blowfish';
-import { rsa, rsaGenerateKeyPair } from '../algorithms/rsa';
+import { blowfish, blowfishNoKeyDemo } from '../algorithms/blowfish';
+import { rsa, rsaGenerateKeyPair, rsaKeySteps } from '../algorithms/rsa';
 import { sha256Compare } from '../algorithms/sha256';
 import { AlgoError } from '../algorithms/types';
 
@@ -72,7 +72,10 @@ export const METHODS: MethodDef[] = [
     field: 'number',
     hasDecrypt: true,
     example: { text: 'CRYPTOGRAPHICMETHOD', number: '7' },
-    run: (p) => caesar(p.text, Number(p.number), p.decrypt),
+    run: (p) => {
+      if (!p.number.trim()) throw new AlgoError('errors.invalidShift');
+      return caesar(p.text, Number(p.number), p.decrypt);
+    },
   },
   {
     id: 'vigenere',
@@ -141,7 +144,7 @@ export const METHODS: MethodDef[] = [
     example: { text: 'CRYPTOGRAPHY', key: '0123456789abcdef' },
     run: (p) =>
       aes128(p.text, p.key, p.decrypt, {
-        hexInput: p.hexInput && !p.decrypt,
+        hexInput: p.hexInput,
         trace: true,
       }),
   },
@@ -153,11 +156,14 @@ export const METHODS: MethodDef[] = [
     field: 'textKey',
     hasDecrypt: true,
     example: { text: 'SECRET', key: 'mykey' },
+    // no key + hex input + encrypt = course demo with the initial P-array
     run: (p) =>
-      blowfish(p.text, p.key, p.decrypt, {
-        hexInput: p.hexInput && !p.decrypt,
-        trace: true,
-      }),
+      !p.key && p.hexInput && !p.decrypt
+        ? blowfishNoKeyDemo(p.text)
+        : blowfish(p.text, p.key, p.decrypt, {
+            hexInput: p.hexInput,
+            trace: true,
+          }),
   },
   {
     id: 'rsa',
@@ -168,14 +174,22 @@ export const METHODS: MethodDef[] = [
     hasDecrypt: true,
     example: { text: '65', rsa: { p: '61', q: '53', e: '17' } },
     run: (p) => {
-      const { n, d, e, message } = p.rsa;
+      const { p: P, q: Q, e, message } = p.rsa;
+      let { n, d } = p.rsa;
       const msg = message || p.text;
+      // derive the key pair from p, q, e when given, and show those steps
+      let keySteps: AlgoResult['steps'] = [];
+      if (P && Q && e && (!n || !d)) {
+        const pair = deriveRsa(P, Q, e);
+        if (!n || n === pair.n) {
+          n = pair.n;
+          d = d || pair.d;
+          keySteps = rsaKeySteps(BigInt(P), BigInt(Q), BigInt(e)).steps;
+        }
+      }
       if (!n) throw new AlgoError('errors.rsaBadNumber');
-      return rsa(
-        msg,
-        { n, e, d },
-        { decrypt: p.decrypt }
-      );
+      const res = rsa(msg, { n, e, d }, { decrypt: p.decrypt });
+      return { ...res, steps: [...keySteps, ...res.steps] };
     },
   },
   {
