@@ -16,6 +16,8 @@ export interface Step {
   grid?: string[][];
   /** Nested sub-steps, collapsed until tapped */
   details?: Step[];
+  /** i18n key of a plain-language explanation shown under the title */
+  note?: string;
 }
 
 export interface Warning {

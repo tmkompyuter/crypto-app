@@ -20,7 +20,7 @@ test('sha256 last traced round matches the digest', () => {
   const r = run('sha256', { text: 'abc' });
   const rounds = r.steps.find((s) => s.details)!.details![1].details!;
   expect(rounds).toHaveLength(64);
-  const a = rounds[63].lines![5].slice(2, 10);
+  const a = rounds[63].details![7].lines![0].slice(-8);
   expect(((0x6a09e667 + parseInt(a, 16)) >>> 0).toString(16).toUpperCase()).toBe(r.output.slice(0, 8));
 });
 
@@ -32,4 +32,18 @@ test('elgamal round trip', () => {
   }
   // y = 2^127 mod 467 = 132, c1 = 2^213 mod 467 = 29
   expect(run('elgamal', { text: '100', matrix }).output.startsWith('29,')).toBe(true);
+});
+
+test('every explanation used by a trace exists in all languages', () => {
+  const langs = ['en', 'ru', 'tk'].map((l) => require(`../i18n/${l}`));
+  const used = new Set<string>();
+  const walk = (s: Step[]) => s.forEach((x) => { used.add(x.key); if (x.note) used.add(x.note); walk(x.details ?? []); });
+  const key = '000102030405060708090A0B0C0D0E0F';
+  walk(run('sha256', { text: 'abc' }).steps);
+  walk(run('aes', { text: key, key, hexInput: true }).steps);
+  walk(run('blowfish', { text: key, key, hexInput: true }).steps);
+  for (const mod of langs) {
+    const dict: any = mod.default ?? Object.values(mod)[0];
+    expect([...used].filter((k) => !(k in dict))).toEqual([]);
+  }
 });

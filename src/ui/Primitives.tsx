@@ -315,9 +315,9 @@ export function Grid({ rows }: { rows: string[][] }) {
 }
 
 /** Renders the translated steps of an algorithm result. */
-function StepItem({ step, initial }: { step: Step; initial: boolean }) {
+function StepItem({ step, initial, depth = 0 }: { step: Step; initial: boolean; depth?: number }) {
   const { palette, t } = useSettings();
-  const [open, setOpen] = React.useState(initial);
+  const [open, setOpen] = React.useState(initial && depth < 2); // "open all" stops at two levels
   return (
     <View
       style={[
@@ -331,6 +331,9 @@ function StepItem({ step, initial }: { step: Step; initial: boolean }) {
           {t(step.key, step.params)}
         </Text>
       </Pressable>
+      {open && step.note ? (
+        <Text style={{ color: palette.text, fontSize: 14, lineHeight: 20 }}>{t(step.note)}</Text>
+      ) : null}
       {open && step.grid ? <Grid rows={step.grid} /> : null}
       {open && step.lines && step.lines.length > 0 ? (
         <View style={{ gap: 2 }}>
@@ -345,7 +348,7 @@ function StepItem({ step, initial }: { step: Step; initial: boolean }) {
       {open && step.details ? (
         <View style={{ gap: 8 }}>
           {step.details.map((child, i) => (
-            <StepItem key={`${child.key}-${i}`} step={child} initial={false} />
+            <StepItem key={`${child.key}-${i}`} step={child} initial={initial} depth={depth + 1} />
           ))}
         </View>
       ) : null}

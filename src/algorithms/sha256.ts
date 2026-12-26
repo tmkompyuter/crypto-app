@@ -136,44 +136,107 @@ export function sha256Hex(text: string): string {
   return h.map(hex8).join('');
 }
 
+const bin = (n: number) => (n >>> 0).toString(2).padStart(32, '0');
+const row = (label: string, n: number) => `${label.padEnd(7)}${bin(n)}`;
+const sum = (parts: [string, number][]) => {
+  const total = parts.reduce((t, [, v]) => t + (v >>> 0), 0);
+  return [
+    ...parts.map(([l, v]) => `${l.padEnd(4)}= ${hex8(v)}`),
+    `Σ   = ${total.toString(16).toUpperCase()}`,
+    `mod 2³² → ${hex8(total)}`,
+  ];
+};
+const note = (name: string) => ({ key: `steps.learn.${name}`, note: `steps.learn.${name}.note` });
+
+/** Rotations / shifts of one word and their XOR, shown bit by bit. */
+function sigma(name: string, x: number, a: number, b: number, c: number, shiftLast: boolean): [Step, number] {
+  const r1 = rotr(x, a) >>> 0;
+  const r2 = rotr(x, b) >>> 0;
+  const r3 = (shiftLast ? x >>> c : rotr(x, c)) >>> 0;
+  const out = (r1 ^ r2 ^ r3) >>> 0;
+  return [
+    {
+      ...note(shiftLast ? 'small' : 'big'),
+      params: { name },
+      lines: [
+        row('x', x),
+        row(`ROTR${a}`, r1),
+        row(`ROTR${b}`, r2),
+        row(`${shiftLast ? 'SHR' : 'ROTR'}${c}`, r3),
+        row('XOR', out),
+        `= ${hex8(out)}`,
+      ],
+    },
+    out,
+  ];
+}
+
 /** Message schedule and all 64 rounds of one block, as collapsible steps. */
 function traceBlock(start: number[], w: number[]): Step[] {
-  const words: Step[] = w.map((v, i) => ({
-    key: 'steps.detail.word',
-    params: { n: i },
-    lines:
-      i < 16
-        ? [`W${i} = ${hex8(v)}`]
-        : [`W${i} = W${i - 16} + σ0(W${i - 15}) + W${i - 7} + σ1(W${i - 2}) = ${hex8(v)}`],
-  }));
-  let [a, b, c, d, e, f, g, h] = start;
+  const words: Step[] = w.map((v, i) => {
+    if (i < 16) {
+      return { key: 'steps.detail.word', params: { n: i }, note: 'steps.learn.firstWords.note', lines: [`W${i} = ${hex8(v)}`, bin(v)] };
+    }
+    const [s0] = sigma(`σ0(W${i - 15})`, w[i - 15], 7, 18, 3, true);
+    const [s1, v1] = sigma(`σ1(W${i - 2})`, w[i - 2], 17, 19, 10, true);
+    const v0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) >>> 0;
+    return {
+      key: 'steps.detail.word',
+      params: { n: i },
+      note: 'steps.learn.newWord.note',
+      lines: [`W${i} = ${hex8(v)}`],
+      details: [s0, s1, { ...note('add'), lines: sum([[`W${i - 16}`, w[i - 16]], ['σ0', v0], [`W${i - 7}`, w[i - 7]], ['σ1', v1]]) }],
+    };
+  });
+  const names = 'abcdefgh';
+  const state = (v: number[]) => v.map((x, i) => `${names[i]} = ${hex8(x)}`);
+  let v = start.slice();
   const rounds: Step[] = [];
   for (let i = 0; i < 64; i++) {
-    const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+    const [a, b, c, d, e, f, g, h] = v;
+    const [s1Step, S1] = sigma('Σ1(e)', e, 6, 11, 25, false);
     const ch = ((e & f) ^ (~e & g)) >>> 0;
     const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
-    const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+    const [s0Step, S0] = sigma('Σ0(a)', a, 2, 13, 22, false);
     const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
     const t2 = (S0 + maj) >>> 0;
-    h = g; g = f; f = e; e = (d + t1) >>> 0;
-    d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    const next = [(t1 + t2) >>> 0, a, b, c, (d + t1) >>> 0, e, f, g];
     rounds.push({
       key: 'steps.detail.round',
       params: { n: i + 1 },
-      lines: [
-        `Σ1 = ${hex8(S1)}  Ch = ${hex8(ch)}`,
-        `K = ${hex8(K[i])}  W = ${hex8(w[i])}`,
-        `T1 = h + Σ1 + Ch + K + W = ${hex8(t1)}`,
-        `Σ0 = ${hex8(S0)}  Maj = ${hex8(maj)}`,
-        `T2 = Σ0 + Maj = ${hex8(t2)}`,
-        `a=${hex8(a)} b=${hex8(b)} c=${hex8(c)} d=${hex8(d)}`,
-        `e=${hex8(e)} f=${hex8(f)} g=${hex8(g)} h=${hex8(h)}`,
+      note: 'steps.learn.round.note',
+      details: [
+        { ...note('in'), lines: state(v) },
+        s1Step,
+        { ...note('ch'), lines: [row('e', e), row('f', f), row('g', g), row('Ch', ch), `= ${hex8(ch)}`] },
+        { ...note('t1'), lines: sum([['h', h], ['Σ1', S1], ['Ch', ch], [`K${i}`, K[i]], [`W${i}`, w[i]]]) },
+        s0Step,
+        { ...note('maj'), lines: [row('a', a), row('b', b), row('c', c), row('Maj', maj), `= ${hex8(maj)}`] },
+        { ...note('t2'), lines: sum([['Σ0', S0], ['Maj', maj]]) },
+        {
+          ...note('out'),
+          lines: [
+            `a = T1 + T2 = ${hex8(next[0])}`,
+            `b = old a = ${hex8(a)}`,
+            `c = old b = ${hex8(b)}`,
+            `d = old c = ${hex8(c)}`,
+            `e = old d + T1 = ${hex8(next[4])}`,
+            `f = old e = ${hex8(e)}`,
+            `g = old f = ${hex8(f)}`,
+            `h = old g = ${hex8(g)}`,
+          ],
+        },
       ],
     });
+    v = next;
   }
   return [
-    { key: 'steps.detail.schedule', details: words },
-    { key: 'steps.detail.rounds', details: rounds },
+    { key: 'steps.detail.schedule', note: 'steps.learn.schedule.note', details: words },
+    { key: 'steps.detail.rounds', note: 'steps.learn.rounds.note', details: rounds },
+    {
+      ...note('finish'),
+      lines: v.map((x, i) => `H${i}: ${hex8(start[i])} + ${names[i]} ${hex8(x)} = ${hex8(start[i] + x)}`),
+    },
   ];
 }
 
@@ -183,20 +246,20 @@ export function sha256(text: string): AlgoResult {
   const bytes = utf8Bytes(text);
 
   steps.push({
-    key: 'steps.sha.input',
+    key: 'steps.sha.input', note: 'steps.learn.input.note',
     params: { chars: text.length, bytes: bytes.length },
     lines: [bytes.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ')],
   });
 
   const padded = padMessage(bytes);
   steps.push({
-    key: 'steps.sha.padding',
+    key: 'steps.sha.padding', note: 'steps.learn.padding.note',
     params: { blocks: padded.length / 64, bits: padded.length * 8 },
     lines: [padded.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ')],
   });
 
   let h = H0.slice();
-  steps.push({ key: 'steps.sha.init', lines: h.map(hex8) });
+  steps.push({ key: 'steps.sha.init', note: 'steps.learn.init.note', lines: h.map(hex8) });
 
   const blockCount = padded.length / 64;
   for (let b = 0; b < blockCount; b++) {
@@ -213,7 +276,7 @@ export function sha256(text: string): AlgoResult {
   }
 
   const digest = h.map(hex8).join('');
-  steps.push({ key: 'steps.sha.digest', lines: [digest] });
+  steps.push({ key: 'steps.sha.digest', note: 'steps.learn.digest.note', lines: [digest] });
   steps.push({ key: 'steps.sha.noReverse' });
 
   return { output: digest, steps };
