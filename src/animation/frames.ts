@@ -1,5 +1,6 @@
 /** Turns the step tree of any method into a flat list of animation frames. Pure logic. */
 import { Step } from '../algorithms/types';
+import type { Board } from './visuals';
 
 export interface Frame {
   step: Step;
@@ -7,6 +8,7 @@ export interface Frame {
   /** how many cells / lines are already done */
   done: number;
   grid?: string[][];
+  boards?: Board[];
   /** highlighted cell, [row, column]; column -1 = whole row */
   active?: [number, number];
   lines: string[];

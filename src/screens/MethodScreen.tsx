@@ -354,7 +354,12 @@ export default function MethodScreen({
           <Button
             title={t('common.animate')}
             onPress={() =>
-              navigation.navigate('Animate', { title: t(method.titleKey), steps: result.steps })
+              navigation.navigate('Animate', {
+                title: t(method.titleKey),
+                steps: result.steps,
+                id: method.id,
+                params,
+              })
             }
           />
           <Button

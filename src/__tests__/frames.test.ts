@@ -1,3 +1,4 @@
+import { buildVisuals, traceVisuals } from '../animation/visuals';
 import { buildFrames, skipSection } from '../animation/frames';
 import { METHODS, methodById } from '../methods/defs';
 
@@ -21,5 +22,29 @@ test('every method can be animated from its example', () => {
     const res = m.run({ ...base, hexInput: false, text: e.text, key: e.key ?? '', number: e.number ?? '', matrix: e.matrix ?? base.matrix,
       rsa: e.rsa ? { ...base.rsa, ...e.rsa, message: e.text } : base.rsa });
     expect(buildFrames(res.steps).length).toBeGreaterThan(0);
+  }
+});
+
+test('picture animations arrive at the same result as the algorithm', () => {
+  for (const m of METHODS) {
+    for (const decrypt of [false, true]) {
+      const e = m.example;
+      const p: any = { ...base, hexInput: false, text: e.text, key: e.key ?? '', number: e.number ?? '', matrix: e.matrix ?? base.matrix,
+        rsa: e.rsa ? { ...base.rsa, ...e.rsa, message: e.text } : base.rsa };
+      if (['aes', 'blowfish', 'sha256'].includes(m.id) && decrypt) continue;
+      if (decrypt) {
+        const out = m.run(p).output;
+        Object.assign(p, { decrypt, text: out, rsa: { ...p.rsa, message: e.rsa ? out : '' } });
+      }
+      const res = m.run(p);
+      const frames = [...buildVisuals(m.id, p), ...traceVisuals(m.id, res.steps)];
+      expect(frames.length).toBeGreaterThan(0);
+      if (['caesar', 'vigenere', 'vernam'].includes(m.id)) {
+        expect(frames[frames.length - 1].boards![2].cells[0].join('')).toBe(res.output);
+      }
+      if (['playfair', 'hill', 'railfence'].includes(m.id)) {
+        expect(frames[frames.length - 1].lines.join(' ').split('= ').pop()).toBe(res.output);
+      }
+    }
   }
 });

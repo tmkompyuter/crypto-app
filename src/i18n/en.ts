@@ -280,6 +280,17 @@ const en = {
   'steps.learn.mixColumns.note': 'The four bytes of a column are mixed. · is a special multiplication (by 02: shift left one bit, and if a 1 fell off, XOR 1B). Then all four are XORed.',
   'steps.learn.feistel.note': 'The block has two halves, L and R. L is XORed with a key number, goes through f (four table lookups), and the result changes R. Then the halves swap.',
   'common.animate': '▶ Animation',
+  'anim.caesar': 'Each letter moves a fixed number of places in the alphabet.',
+  'anim.vigenere': 'Each letter moves by the number of the matching key letter.',
+  'anim.vernam': 'Each letter is added to its own key letter. The key is as long as the text.',
+  'anim.playfair': 'Find both letters in the square. Same row: move sideways. Same column: move up or down. Otherwise take the other corners.',
+  'anim.railfence': 'The text is written in a zigzag and then read in another order.',
+  'anim.hill': 'Two letters become two numbers and are multiplied by the key matrix.',
+  'anim.aes': 'First the key is expanded into round keys, then the block is transformed.',
+  'anim.sha256': 'Eight numbers move down one place each round; only a and e are new.',
+  'anim.blowfish': 'Two halves, L and R, are mixed with key numbers and swapped.',
+  'anim.rsa': 'A large power is computed bit by bit: square every time, multiply when the bit is 1.',
+  'anim.elgamal': 'The sender and receiver build the same secret number s and use it to hide the message.',
 };
 
 export default en;

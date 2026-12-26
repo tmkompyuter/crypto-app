@@ -281,6 +281,17 @@ const tk: Dict = {
   'steps.learn.mixColumns.note': 'Sütündäki dört baýt garylýar. · — ýörite köpeltmek (02-ä: bir bit çepe süýşür, 1 çykan bolsa 1B bilen XOR et). Soň dört netije XOR edilýär.',
   'steps.learn.feistel.note': 'Blok L we R atly iki bölekden durýar. L açar sany bilen XOR edilýär, f-den (dört tablisa) geçýär, netije R-i üýtgedýär. Soň bölekler orun çalyşýar.',
   'common.animate': '▶ Animasiýa',
+  'anim.caesar': 'Her harp elipbiýde birmeňzeş san boýunça süýşýär.',
+  'anim.vigenere': 'Her harp açaryň degişli harpynyň belgisi boýunça süýşýär.',
+  'anim.vernam': 'Her harp açaryň öz harpy bilen goşulýar. Açar tekst ýaly uzyn.',
+  'anim.playfair': 'Iki harpy kwadratda tapyň. Bir setirde bolsa gapdala, bir sütünde bolsa ýokary ýa-da aşak süýşüň. Başga ýagdaýda beýleki burçlary alyň.',
+  'anim.railfence': 'Tekst zigzag görnüşinde ýazylýar, soň başga tertipde okalýar.',
+  'anim.hill': 'Iki harp iki sana öwrülip, açar matrisasyna köpeldilýär.',
+  'anim.aes': 'Ilki açardan raund açarlary ýasalýar, soň blok özgerdilýär.',
+  'anim.sha256': 'Her raundda sekiz san bir orun süýşýär; diňe a we e täze.',
+  'anim.blowfish': 'L we R iki bölek açar sanlary bilen garylyp, orun çalyşýar.',
+  'anim.rsa': 'Uly dereje bitme-bit hasaplanýar: her gezek kwadrata göterýäris, bit 1 bolsa köpeldýäris.',
+  'anim.elgamal': 'Iberiji we kabul ediji birmeňzeş gizlin s sanyny alyp, habary onuň bilen gizleýär.',
 };
 
 export default tk;
