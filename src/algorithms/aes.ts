@@ -13,6 +13,7 @@
 import { AlgoError, AlgoResult, Step } from './types';
 import { hexToBytes, bytesToHex } from './text';
 import { utf8Bytes } from './sha256';
+import { aesBlockTrace, MAX_TRACED_BLOCKS } from './traces';
 
 export const AES_BLOCK = 16;
 
@@ -302,11 +303,12 @@ export function aes128(
     for (let off = 0; off < padded.length; off += AES_BLOCK) {
       const block = padded.slice(off, off + AES_BLOCK);
       const enc = encryptBlock(block, roundKeys);
-      if (trace && padded.length > AES_BLOCK) {
+      if (trace && off / AES_BLOCK < MAX_TRACED_BLOCKS) {
         steps.push({
-          key: 'steps.aes.block',
+          key: 'steps.detail.block',
           params: { n: off / AES_BLOCK + 1 },
           lines: [bytesToHex(block), bytesToHex(enc)],
+          details: aesBlockTrace(block, roundKeys, false),
         });
       }
       out.push(...enc);
@@ -322,7 +324,17 @@ export function aes128(
 
   const raw: number[] = [];
   for (let off = 0; off < bytes.length; off += AES_BLOCK) {
-    raw.push(...decryptBlock(bytes.slice(off, off + AES_BLOCK), roundKeys));
+    const block = bytes.slice(off, off + AES_BLOCK);
+    const dec = decryptBlock(block, roundKeys);
+    if (trace && off / AES_BLOCK < MAX_TRACED_BLOCKS) {
+      steps.push({
+        key: 'steps.detail.block',
+        params: { n: off / AES_BLOCK + 1 },
+        lines: [bytesToHex(block), bytesToHex(dec)],
+        details: aesBlockTrace(block, roundKeys, true),
+      });
+    }
+    raw.push(...dec);
   }
   const plain = noPadding ? raw : pkcs7Unpad(raw);
   const hex = bytesToHex(plain);

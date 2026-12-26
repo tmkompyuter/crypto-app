@@ -208,6 +208,29 @@ export default function MethodScreen({
           </View>
         ) : null}
 
+        {method.field === 'elgamal' ? (
+          <View style={styles.matrixRow}>
+            {['p', 'g', 'x', 'k'].map((name, i) => (
+              <Input
+                key={name}
+                value={matrix[i]}
+                onChangeText={(v) =>
+                  setMatrix((prev) => {
+                    const next = [...prev] as [string, string, string, string];
+                    next[i] = v;
+                    return next;
+                  })
+                }
+                placeholder={name}
+                keyboardType="number-pad"
+                autoCapitalize="none"
+                style={{ flex: 1 }}
+              />
+            ))}
+          </View>
+        ) : null}
+        {method.field === 'elgamal' ? <Subtitle>{t('method.elgamalHint')}</Subtitle> : null}
+
         {method.field === 'rsa' ? (
           <View style={{ gap: 8 }}>
             <Label>{t('method.rsaKeyTitle')}</Label>

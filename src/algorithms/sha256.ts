@@ -136,6 +136,47 @@ export function sha256Hex(text: string): string {
   return h.map(hex8).join('');
 }
 
+/** Message schedule and all 64 rounds of one block, as collapsible steps. */
+function traceBlock(start: number[], w: number[]): Step[] {
+  const words: Step[] = w.map((v, i) => ({
+    key: 'steps.detail.word',
+    params: { n: i },
+    lines:
+      i < 16
+        ? [`W${i} = ${hex8(v)}`]
+        : [`W${i} = W${i - 16} + σ0(W${i - 15}) + W${i - 7} + σ1(W${i - 2}) = ${hex8(v)}`],
+  }));
+  let [a, b, c, d, e, f, g, h] = start;
+  const rounds: Step[] = [];
+  for (let i = 0; i < 64; i++) {
+    const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+    const ch = ((e & f) ^ (~e & g)) >>> 0;
+    const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+    const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+    const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+    const t2 = (S0 + maj) >>> 0;
+    h = g; g = f; f = e; e = (d + t1) >>> 0;
+    d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    rounds.push({
+      key: 'steps.detail.round',
+      params: { n: i + 1 },
+      lines: [
+        `Σ1 = ${hex8(S1)}  Ch = ${hex8(ch)}`,
+        `K = ${hex8(K[i])}  W = ${hex8(w[i])}`,
+        `T1 = h + Σ1 + Ch + K + W = ${hex8(t1)}`,
+        `Σ0 = ${hex8(S0)}  Maj = ${hex8(maj)}`,
+        `T2 = Σ0 + Maj = ${hex8(t2)}`,
+        `a=${hex8(a)} b=${hex8(b)} c=${hex8(c)} d=${hex8(d)}`,
+        `e=${hex8(e)} f=${hex8(f)} g=${hex8(g)} h=${hex8(h)}`,
+      ],
+    });
+  }
+  return [
+    { key: 'steps.detail.schedule', details: words },
+    { key: 'steps.detail.rounds', details: rounds },
+  ];
+}
+
 /** Digest with a full step trace for the Steps screen. */
 export function sha256(text: string): AlgoResult {
   const steps: Step[] = [];
@@ -160,20 +201,15 @@ export function sha256(text: string): AlgoResult {
   const blockCount = padded.length / 64;
   for (let b = 0; b < blockCount; b++) {
     const block = padded.slice(b * 64, b * 64 + 64);
+    const start = h;
     const res = compress(h, block);
     h = res.h;
     steps.push({
       key: 'steps.sha.block',
       params: { block: b + 1, total: blockCount },
       lines: h.map(hex8),
+      details: b < 4 ? traceBlock(start, res.w) : undefined,
     });
-    if (blockCount === 1) {
-      // show the first 16 expanded words for a single-block message
-      steps.push({
-        key: 'steps.sha.words',
-        lines: [res.w.slice(0, 8).map(hex8).join(' ')],
-      });
-    }
   }
 
   const digest = h.map(hex8).join('');

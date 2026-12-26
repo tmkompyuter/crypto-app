@@ -225,6 +225,27 @@ const ru: Dict = {
   'errors.rsaMissingD': 'Для расшифровки нужна закрытая экспонента d.',
   'errors.rsaMessageTooBig':
     'Сообщение слишком велико: оно должно быть меньше n = {n}. Возьмите числа поменьше или ключ подлиннее.',
+  'methods.elgamal': 'ElGamal',
+  'methods.elgamal.desc': 'y = g^x, c1 = g^k, c2 = m·y^k (mod p)',
+  'method.elgamalHint': 'Для шифрования введите число m < p, для расшифрования — «c1, c2».',
+  'errors.elgamalNumber': 'Введите целые числа.',
+  'errors.elgamalPrime': 'p должно быть простым числом от 5 до 10¹².',
+  'errors.elgamalRange': 'Значение вне допустимого диапазона.',
+  'errors.elgamalCipher': 'Введите шифртекст в виде «c1, c2».',
+  'steps.elg.public': 'Открытый ключ y',
+  'steps.elg.c1': 'Первая часть c1',
+  'steps.elg.shared': 'Общее значение s',
+  'steps.elg.c2': 'Вторая часть c2',
+  'steps.elg.plain': 'Восстановленное сообщение',
+  'steps.detail.block': 'Блок {n}',
+  'steps.detail.round': 'Раунд {n}',
+  'steps.detail.calc': 'Вычисление',
+  'steps.detail.final': 'Итог',
+  'steps.detail.word': 'Слово W{n}',
+  'steps.detail.schedule': 'Расписание сообщения (64 слова)',
+  'steps.detail.rounds': '64 раунда',
+  'common.expandAll': 'Развернуть всё',
+  'common.collapseAll': 'Свернуть всё',
 };
 
 export default ru;

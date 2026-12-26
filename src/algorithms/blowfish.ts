@@ -1,3 +1,4 @@
+import { blowfishBlockTrace, MAX_TRACED_BLOCKS } from './traces';
 /**
  * Blowfish (Bruce Schneier, 1993), 64-bit block, variable key length.
  * Pure TypeScript with the standard π-digit P-array and S-boxes.
@@ -22,7 +23,7 @@ export interface BlowfishContext {
 
 const M = 0xffffffff;
 
-function f(ctx: BlowfishContext, x: number): number {
+export function f(ctx: BlowfishContext, x: number): number {
   const a = (x >>> 24) & 0xff;
   const b = (x >>> 16) & 0xff;
   const c = (x >>> 8) & 0xff;
@@ -268,7 +269,17 @@ export function blowfish(
     }
     const out: number[] = [];
     for (let off = 0; off < padded.length; off += BF_BLOCK) {
-      out.push(...encryptBlock(ctx, padded.slice(off, off + BF_BLOCK)));
+      const block = padded.slice(off, off + BF_BLOCK);
+    const res = encryptBlock(ctx, block);
+    if (trace && off / BF_BLOCK < MAX_TRACED_BLOCKS) {
+      steps.push({
+        key: 'steps.detail.block',
+        params: { n: off / BF_BLOCK + 1 },
+        lines: [bytesToHex(block), bytesToHex(res)],
+        details: blowfishBlockTrace(ctx, block, false),
+      });
+    }
+    out.push(...res);
     }
     steps.push({ key: 'steps.common.result', lines: [bytesToHex(out)] });
     return { output: bytesToHex(out), steps, warnings };
@@ -281,7 +292,17 @@ export function blowfish(
 
   const raw: number[] = [];
   for (let off = 0; off < bytes.length; off += BF_BLOCK) {
-    raw.push(...decryptBlock(ctx, bytes.slice(off, off + BF_BLOCK)));
+    const block = bytes.slice(off, off + BF_BLOCK);
+    const res = decryptBlock(ctx, block);
+    if (trace && off / BF_BLOCK < MAX_TRACED_BLOCKS) {
+      steps.push({
+        key: 'steps.detail.block',
+        params: { n: off / BF_BLOCK + 1 },
+        lines: [bytesToHex(block), bytesToHex(res)],
+        details: blowfishBlockTrace(ctx, block, true),
+      });
+    }
+    raw.push(...res);
   }
   const plain = noPadding ? raw : pkcs7Unpad(raw);
   const hex = bytesToHex(plain);

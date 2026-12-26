@@ -13,6 +13,7 @@ import { railFence } from '../algorithms/railfence';
 import { aes128 } from '../algorithms/aes';
 import { blowfish, blowfishNoKeyDemo } from '../algorithms/blowfish';
 import { rsa, rsaGenerateKeyPair, rsaKeySteps } from '../algorithms/rsa';
+import { elgamal } from '../algorithms/elgamal';
 import { sha256Compare } from '../algorithms/sha256';
 import { AlgoError } from '../algorithms/types';
 
@@ -27,9 +28,10 @@ export type MethodId =
   | 'aes'
   | 'blowfish'
   | 'rsa'
+  | 'elgamal'
   | 'sha256';
 
-export type FieldKind = 'none' | 'number' | 'textKey' | 'matrix' | 'rsa' | 'hash';
+export type FieldKind = 'none' | 'number' | 'textKey' | 'matrix' | 'rsa' | 'elgamal' | 'hash';
 
 export interface MethodDef {
   id: MethodId;
@@ -191,6 +193,17 @@ export const METHODS: MethodDef[] = [
       const res = rsa(msg, { n, e, d }, { decrypt: p.decrypt });
       return { ...res, steps: [...keySteps, ...res.steps] };
     },
+  },
+  {
+    id: 'elgamal',
+    category: 'publickey',
+    titleKey: 'methods.elgamal',
+    descKey: 'methods.elgamal.desc',
+    field: 'elgamal',
+    hasDecrypt: true,
+    // the four "matrix" fields hold p, g, x, k
+    example: { text: '100', matrix: ['467', '2', '127', '213'] },
+    run: (p) => elgamal(p.text, p.matrix, p.decrypt),
   },
   {
     id: 'sha256',

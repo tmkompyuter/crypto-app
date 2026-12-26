@@ -106,12 +106,12 @@ describe('method registry', () => {
     expect(r.output).toHaveLength(4);
   });
 
-  test('categories group the ten methods', () => {
+  test('categories group the eleven methods', () => {
     const byCat = (c: string) => METHODS.filter((m) => m.category === c).length;
     expect(byCat('classical')).toBe(6);
     expect(byCat('modern')).toBe(2);
-    expect(byCat('publickey')).toBe(1);
+    expect(byCat('publickey')).toBe(2);
     expect(byCat('hash')).toBe(1);
-    expect(METHODS).toHaveLength(10);
+    expect(METHODS).toHaveLength(11);
   });
 });

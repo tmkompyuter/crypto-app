@@ -315,36 +315,58 @@ export function Grid({ rows }: { rows: string[][] }) {
 }
 
 /** Renders the translated steps of an algorithm result. */
-export function StepList({ steps }: { steps: Step[] }) {
+function StepItem({ step, initial }: { step: Step; initial: boolean }) {
   const { palette, t } = useSettings();
+  const [open, setOpen] = React.useState(initial);
+  return (
+    <View
+      style={[
+        styles.stepBox,
+        { borderColor: palette.border, borderLeftColor: palette.primary, backgroundColor: palette.cardAlt },
+      ]}
+    >
+      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <Text style={[styles.stepTitle, { color: palette.text }]}>
+          {open ? '▾ ' : '▸ '}
+          {t(step.key, step.params)}
+        </Text>
+      </Pressable>
+      {open && step.grid ? <Grid rows={step.grid} /> : null}
+      {open && step.lines && step.lines.length > 0 ? (
+        <View style={{ gap: 2 }}>
+          {step.lines.map((line, j) => (
+            <Text key={j} selectable style={[styles.stepLine, { color: palette.muted }]}>
+              {line}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {/* closed children are not mounted, which keeps long traces fast */}
+      {open && step.details ? (
+        <View style={{ gap: 8 }}>
+          {step.details.map((child, i) => (
+            <StepItem key={`${child.key}-${i}`} step={child} initial={false} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function StepList({ steps }: { steps: Step[] }) {
+  const { t } = useSettings();
+  // changing the version remounts the list in the requested state
+  const [view, setView] = React.useState({ version: 0, open: false });
   return (
     <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button title={t('common.expandAll')} variant="secondary" style={{ flex: 1 }}
+          onPress={() => setView((v) => ({ version: v.version + 1, open: true }))} />
+        <Button title={t('common.collapseAll')} variant="ghost" style={{ flex: 1 }}
+          onPress={() => setView((v) => ({ version: v.version + 1, open: false }))} />
+      </View>
       {steps.map((step, i) => (
-        <View
-          key={`${step.key}-${i}`}
-          style={[
-            styles.stepBox,
-            { borderColor: palette.border, borderLeftColor: palette.primary, backgroundColor: palette.cardAlt },
-          ]}
-        >
-          <Text style={[styles.stepTitle, { color: palette.text }]}>
-            {t(step.key, step.params)}
-          </Text>
-          {step.grid ? <Grid rows={step.grid} /> : null}
-          {step.lines && step.lines.length > 0 ? (
-            <View style={{ gap: 2 }}>
-              {step.lines.map((line, j) => (
-                <Text
-                  key={j}
-                  selectable
-                  style={[styles.stepLine, { color: palette.muted }]}
-                >
-                  {line}
-                </Text>
-              ))}
-            </View>
-          ) : null}
-        </View>
+        <StepItem key={`${view.version}-${i}`} step={step} initial={view.open} />
       ))}
     </View>
   );

@@ -225,6 +225,27 @@ const tk: Dict = {
   'errors.rsaMissingD': 'Açmak üçin gizlin eksponenta d gerek.',
   'errors.rsaMessageTooBig':
     'Habar örän uly: ol n = {n}-den kiçi bolmaly. Kiçi sanlar ýa-da uzyn açar ulanyň.',
+  'methods.elgamal': 'ElGamal',
+  'methods.elgamal.desc': 'y = g^x, c1 = g^k, c2 = m·y^k (mod p)',
+  'method.elgamalHint': 'Şifrlemek üçin m < p san, açmak üçin "c1, c2" giriziň.',
+  'errors.elgamalNumber': 'Bitin sanlary giriziň.',
+  'errors.elgamalPrime': 'p 5 bilen 10¹² aralygyndaky ýönekeý san bolmaly.',
+  'errors.elgamalRange': 'Baha rugsat edilen aralykdan daşarda.',
+  'errors.elgamalCipher': 'Şifrteksti "c1, c2" görnüşinde giriziň.',
+  'steps.elg.public': 'Açyk açar y',
+  'steps.elg.c1': 'Birinji bölek c1',
+  'steps.elg.shared': 'Umumy baha s',
+  'steps.elg.c2': 'Ikinji bölek c2',
+  'steps.elg.plain': 'Dikeldilen habar',
+  'steps.detail.block': '{n}-nji blok',
+  'steps.detail.round': '{n}-nji raund',
+  'steps.detail.calc': 'Hasaplama',
+  'steps.detail.final': 'Jemleýji netije',
+  'steps.detail.word': 'W{n} sözi',
+  'steps.detail.schedule': 'Habar tertibi (64 söz)',
+  'steps.detail.rounds': '64 raund',
+  'common.expandAll': 'Hemmesini aç',
+  'common.collapseAll': 'Hemmesini ýap',
 };
 
 export default tk;

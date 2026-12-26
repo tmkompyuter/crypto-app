@@ -14,6 +14,8 @@ export interface Step {
   lines?: string[];
   /** Matrix / square rendered as a table (rows of cells) */
   grid?: string[][];
+  /** Nested sub-steps, collapsed until tapped */
+  details?: Step[];
 }
 
 export interface Warning {

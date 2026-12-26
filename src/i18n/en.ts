@@ -224,6 +224,27 @@ const en = {
   'errors.rsaMissingD': 'The private exponent d is required for decryption.',
   'errors.rsaMessageTooBig':
     'The message is too big: it must be smaller than n = {n}. Use smaller numbers or a longer key.',
+  'methods.elgamal': 'ElGamal',
+  'methods.elgamal.desc': 'y = g^x, c1 = g^k, c2 = m·y^k (mod p)',
+  'method.elgamalHint': 'Enter a number m < p to encrypt, or "c1, c2" to decrypt.',
+  'errors.elgamalNumber': 'Enter whole numbers.',
+  'errors.elgamalPrime': 'p must be a prime between 5 and 10¹².',
+  'errors.elgamalRange': 'Value out of range.',
+  'errors.elgamalCipher': 'Enter the ciphertext as "c1, c2".',
+  'steps.elg.public': 'Public key y',
+  'steps.elg.c1': 'First part c1',
+  'steps.elg.shared': 'Shared value s',
+  'steps.elg.c2': 'Second part c2',
+  'steps.elg.plain': 'Recovered message',
+  'steps.detail.block': 'Block {n}',
+  'steps.detail.round': 'Round {n}',
+  'steps.detail.calc': 'Calculation',
+  'steps.detail.final': 'Final result',
+  'steps.detail.word': 'Word W{n}',
+  'steps.detail.schedule': 'Message schedule (64 words)',
+  'steps.detail.rounds': '64 rounds',
+  'common.expandAll': 'Expand all',
+  'common.collapseAll': 'Collapse all',
 };
 
 export default en;
