@@ -1,3 +1,4 @@
+import AnimationScreen from './src/screens/AnimationScreen';
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
@@ -56,6 +57,7 @@ function Navigator() {
           component={StepsScreen}
           options={{ title: translate(lang, 'common.steps') }}
         />
+        <Stack.Screen name="Animate" component={AnimationScreen} options={{ title: '▶' }} />
         <Stack.Screen
           name="NoKey"
           component={NoKeyScreen}

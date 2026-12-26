@@ -279,6 +279,7 @@ const en = {
   'steps.learn.shiftRows.note': 'The rows of the table rotate by 0, 1, 2 and 3 places.',
   'steps.learn.mixColumns.note': 'The four bytes of a column are mixed. · is a special multiplication (by 02: shift left one bit, and if a 1 fell off, XOR 1B). Then all four are XORed.',
   'steps.learn.feistel.note': 'The block has two halves, L and R. L is XORed with a key number, goes through f (four table lookups), and the result changes R. Then the halves swap.',
+  'common.animate': '▶ Animation',
 };
 
 export default en;

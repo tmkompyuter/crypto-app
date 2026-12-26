@@ -280,6 +280,7 @@ const tk: Dict = {
   'steps.learn.shiftRows.note': 'Tablisanyň setirleri 0, 1, 2 we 3 orun aýlanyp süýşýär.',
   'steps.learn.mixColumns.note': 'Sütündäki dört baýt garylýar. · — ýörite köpeltmek (02-ä: bir bit çepe süýşür, 1 çykan bolsa 1B bilen XOR et). Soň dört netije XOR edilýär.',
   'steps.learn.feistel.note': 'Blok L we R atly iki bölekden durýar. L açar sany bilen XOR edilýär, f-den (dört tablisa) geçýär, netije R-i üýtgedýär. Soň bölekler orun çalyşýar.',
+  'common.animate': '▶ Animasiýa',
 };
 
 export default tk;
