@@ -4,19 +4,16 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useSettings } from '../state/SettingsContext';
 import { Button, Card, Screen, Subtitle, Title } from '../ui/Primitives';
-import { buildFrames, skipSection } from '../animation/frames';
-import { buildVisuals, sboxBoard, traceVisuals } from '../animation/visuals';
+import { skipSection } from '../animation/frames';
+import { buildLesson } from '../animation/lesson';
+import { sboxBoard } from '../animation/visuals';
 
 const SPEEDS = [1400, 700, 250];
 
 export default function AnimationScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Animate'>) {
   const { palette, t } = useSettings();
-  const { title, steps, id, params } = route.params;
-  // pictures first, then every calculation
-  const frames = useMemo(
-    () => [...buildVisuals(id, params), ...traceVisuals(id, steps), ...buildFrames(steps)],
-    [id, params, steps]
-  );
+  const { title, steps, id, params, output } = route.params;
+  const frames = useMemo(() => buildLesson(id, params, steps, output), [id, params, steps, output]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);

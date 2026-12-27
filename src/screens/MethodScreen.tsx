@@ -359,16 +359,7 @@ export default function MethodScreen({
                 steps: result.steps,
                 id: method.id,
                 params,
-              })
-            }
-          />
-          <Button
-            variant="secondary"
-            title={t('common.showSteps')}
-            onPress={() =>
-              navigation.navigate('Steps', {
-                title: t(method.titleKey),
-                steps: result.steps,
+                output: result.output,
               })
             }
           />
