@@ -2,7 +2,7 @@
 import { Step } from '../algorithms/types';
 import { K, utf8Bytes } from '../algorithms/sha256';
 import { hexToBytes } from '../algorithms/text';
-import { MethodId, RunParams } from '../methods/defs';
+import { deriveRsa, MethodId, RunParams } from '../methods/defs';
 import { buildFrames, Frame } from './frames';
 import { Board, buildVisuals, traceVisuals } from './visuals';
 
@@ -56,6 +56,7 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
   const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
   const names = [...'abcdefgh'];
   const total = data.length / 64;
+  if (total > MAX_LESSON_BLOCKS) b.page('sha.long', [`${total}`]);
   for (let n = 0; n < Math.min(total, MAX_LESSON_BLOCKS); n++) {
     const block = data.slice(n * 64, n * 64 + 64);
     const w: number[] = [];
@@ -105,6 +106,17 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
   }
 }
 
+/** Where the two RSA keys come from, one idea per page. */
+function rsaIntro(b: ReturnType<typeof book>, p: RunParams) {
+  const { p: a, q, e } = p.rsa;
+  if (!a || !q || !e) return;
+  const k = deriveRsa(a, q, e);
+  const phi = (BigInt(a) - 1n) * (BigInt(q) - 1n);
+  b.page('rsa.n', [`n = p × q = ${a} × ${q} = ${k.n}`]);
+  b.page('rsa.phi', [`φ = (p−1) × (q−1) = ${phi}`]);
+  b.page('rsa.d', [`e = ${e}`, `d = ${k.d}`, `(e × d) mod φ = ${(BigInt(e) * BigInt(k.d)) % phi}`]);
+}
+
 export function buildLesson(id: MethodId, p: RunParams, steps: Step[], output: string): Frame[] {
   const b = book();
   if (id === 'sha256') {
@@ -122,6 +134,8 @@ export function buildLesson(id: MethodId, p: RunParams, steps: Step[], output: s
       b.page('blowfish.split', block.lines ?? []);
       b.append(traceVisuals(id, steps));
     } else {
+      if (id === 'rsa') rsaIntro(b, p);
+      if (id === 'elgamal') b.page('elgamal.keys', steps[0]?.lines ?? []);
       b.append(buildVisuals(id, p));
     }
   }

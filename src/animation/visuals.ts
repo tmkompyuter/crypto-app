@@ -1,6 +1,6 @@
 /** Picture-style animations per method. Pure logic: boards of cells with highlights. */
 import { Step } from '../algorithms/types';
-import { expandKey, SBOX } from '../algorithms/aes';
+import { expandKey, INV_SBOX, SBOX } from '../algorithms/aes';
 import { hexToBytes } from '../algorithms/text';
 import { utf8Bytes } from '../algorithms/sha256';
 import { messageToNumber } from '../algorithms/rsa';
@@ -26,17 +26,19 @@ function maker(method: string) {
   return {
     frames,
     next: () => section++,
-    add(boards: Board[], lines: string[] = []) {
-      const step: Step = { key: `methods.${method}`, note: `anim.${method}` };
+    add(boards: Board[], lines: string[] = [], kind?: string, params?: Record<string, string | number>) {
+      const step: Step = kind
+        ? { key: `anim.${kind}`, note: `anim.${kind}.note`, params }
+        : { key: `methods.${method}`, note: `anim.${method}` };
       frames.push({ step, path: [], done: 0, lines, boards, section: -1 - section });
     },
   };
 }
 
 /** S-box as a 16×16 table with the looked-up cell marked. */
-export function sboxBoard(value: number): Board {
+export function sboxBoard(value: number, inverse = false): Board {
   const d = '0123456789ABCDEF';
-  const cells = [['', ...d], ...Array.from({ length: 16 }, (_, r) => [d[r], ...SBOX.slice(r * 16, r * 16 + 16).map(h2)])];
+  const cells = [['', ...d], ...Array.from({ length: 16 }, (_, r) => [d[r], ...(inverse ? INV_SBOX : SBOX).slice(r * 16, r * 16 + 16).map(h2)])];
   const r = (value >> 4) + 1;
   const c = (value & 15) + 1;
   return { label: `S-box[${d[value >> 4]}][${d[value & 15]}]`, cells, hot: [[r, 0], [0, c], [r, c]], small: true };
@@ -71,12 +73,13 @@ export function buildVisuals(id: MethodId, p: RunParams): Frame[] {
 
   if (id === 'playfair') {
     const sq = [...new Set((clean(p.key) + A).replace(/J/g, 'I'))];
-    const x = t.replace(/J/g, 'I');
+    const x = p.decrypt ? t : t.replace(/J/g, 'I');
     let out = '';
     for (let i = 0; i < x.length; ) {
       const a = x[i];
       let b = x[i + 1] ?? 'X';
-      if (a === b && i + 1 < x.length) { b = 'X'; i += 1; } else i += 2;
+      // only encryption splits double letters; ciphertext is read in plain pairs
+      if (a === b && !p.decrypt) { b = 'X'; i += 1; } else i += 2;
       const at = (ch: string): [number, number] => [Math.floor(sq.indexOf(ch) / 5), sq.indexOf(ch) % 5];
       const [ar, ac] = at(a);
       const [br, bc] = at(b);
@@ -88,9 +91,9 @@ export function buildVisuals(id: MethodId, p: RunParams): Frame[] {
       else { res = [[ar, bc], [br, ac]]; rule = '▭'; }
       const pair = res.map(([r, c]) => sq[r * 5 + c]).join('');
       m.next();
-      m.add([{ cells: chunk(sq, 5), hot: [at(a), at(b)] }], [`${a}${b}`, `= ${out}`]);
+      m.add([{ cells: chunk(sq, 5), hot: [at(a), at(b)] }], [`${a}${b}`, `= ${out}`], 'pfFind', { pair: a + b });
       out += pair;
-      m.add([{ cells: chunk(sq, 5), hot: res }], [`${a}${b}  ${rule}  ${pair}`, `= ${out}`]);
+      m.add([{ cells: chunk(sq, 5), hot: res }], [`${a}${b}  ${rule}  ${pair}`, `= ${out}`], ar === br ? 'pfRow' : ac === bc ? 'pfCol' : 'pfRect', { pair });
     }
   }
 
@@ -155,12 +158,12 @@ export function buildVisuals(id: MethodId, p: RunParams): Frame[] {
         const w = words[i - 1];
         const rot = [w[1], w[2], w[3], w[0]];
         const sub = rot.map((b) => SBOX[b]);
-        m.add([board(i - 1, [i - 1])], [`RotWord: ${w.map(h2).join(' ')} → ${rot.map(h2).join(' ')}`]);
-        rot.forEach((b, j) => m.add([sboxBoard(b)], [`SubWord ${j + 1}/4: ${h2(b)} → ${h2(sub[j])}`]));
+        m.add([board(i - 1, [i - 1])], [`RotWord: ${w.map(h2).join(' ')} → ${rot.map(h2).join(' ')}`], 'rot', { n: i });
+        rot.forEach((b, j) => m.add([sboxBoard(b)], [`SubWord ${j + 1}/4: ${h2(b)} → ${h2(sub[j])}`], 'subWord', { n: i }));
         const rcon = words[i][0] ^ words[i - 4][0] ^ sub[0];
-        m.add([board(i, [i - 4, i])], [`W${i} = SubWord ⊕ Rcon(${h2(rcon)}) ⊕ W${i - 4}`]);
+        m.add([board(i, [i - 4, i])], [`W${i} = SubWord ⊕ Rcon(${h2(rcon)}) ⊕ W${i - 4}`], 'rcon', { n: i });
       } else {
-        m.add([board(i, [i - 4, i - 1, i])], [`W${i} = W${i - 4} ⊕ W${i - 1}`]);
+        m.add([board(i, [i - 4, i - 1, i])], [`W${i} = W${i - 4} ⊕ W${i - 1}`], 'xorWord', { n: i });
       }
     }
   }

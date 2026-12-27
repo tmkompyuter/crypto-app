@@ -28,3 +28,13 @@ test('every lesson page has its texts in all languages', () => {
     }
   }
 });
+
+test('playfair decrypt lesson and blowfish demo lesson', () => {
+  const p: any = { ...base, text: 'WTPVATUUIFPFTHRVEC', key: 'DXSGJSUO', decrypt: true };
+  const res = methodById('playfair')!.run(p);
+  const pages = buildLesson('playfair', p, res.steps, res.output);
+  expect(pages[pages.length - 2].lines.join(' ').split('= ').pop()).toBe(res.output);
+  const q: any = { ...base, text: '0000000000000000', hexInput: true };
+  const demo = methodById('blowfish')!.run(q);
+  expect(buildLesson('blowfish', q, demo.steps, demo.output).length).toBeGreaterThan(20);
+});

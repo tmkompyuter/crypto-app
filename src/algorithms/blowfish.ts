@@ -355,6 +355,12 @@ export function blowfishNoKeyDemo(blockHex: string): AlgoResult {
     ...firstRoundTrace(ctx, l0, r0),
   ];
   const enc = encryptBlock(ctx, bytes);
+  steps.push({
+    key: 'steps.detail.block',
+    params: { n: 1 },
+    lines: [bytesToHex(bytes), bytesToHex(enc)],
+    details: blowfishBlockTrace(ctx, bytes, false),
+  });
   steps.push({ key: 'steps.common.result', lines: [bytesToHex(enc)] });
   return {
     output: bytesToHex(enc),

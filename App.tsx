@@ -1,3 +1,4 @@
+import { methodById } from './src/methods/defs';
 import AnimationScreen from './src/screens/AnimationScreen';
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -9,7 +10,6 @@ import { SettingsProvider, useSettings } from './src/state/SettingsContext';
 import { RootStackParamList } from './src/navigation/types';
 import HomeScreen from './src/screens/HomeScreen';
 import MethodScreen from './src/screens/MethodScreen';
-import StepsScreen from './src/screens/StepsScreen';
 import NoKeyScreen from './src/screens/NoKeyScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { translate } from './src/i18n';
@@ -50,14 +50,9 @@ function Navigator() {
         <Stack.Screen
           name="Method"
           component={MethodScreen}
-          options={{ title: translate(lang, 'common.text') }}
+          options={({ route }) => ({ title: translate(lang, methodById(route.params.id)!.titleKey) })}
         />
-        <Stack.Screen
-          name="Steps"
-          component={StepsScreen}
-          options={{ title: translate(lang, 'common.steps') }}
-        />
-        <Stack.Screen name="Animate" component={AnimationScreen} options={{ title: '▶' }} />
+        <Stack.Screen name="Animate" component={AnimationScreen} options={{ title: translate(lang, 'common.lesson') }} />
         <Stack.Screen
           name="NoKey"
           component={NoKeyScreen}
