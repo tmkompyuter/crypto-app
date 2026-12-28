@@ -1,10 +1,11 @@
 /** One linear, teacher-style lesson per method: every page follows from the one before. */
+import { aesRounds, basics, blowfishLesson, elgamalLesson } from './teach';
 import { Step } from '../algorithms/types';
 import { K, utf8Bytes } from '../algorithms/sha256';
 import { hexToBytes } from '../algorithms/text';
 import { deriveRsa, MethodId, RunParams } from '../methods/defs';
 import { buildFrames, Frame } from './frames';
-import { Board, buildVisuals, traceVisuals } from './visuals';
+import { Board, buildVisuals } from './visuals';
 
 type P = Record<string, string | number>;
 const h2 = (n: number) => n.toString(16).padStart(2, '0').toUpperCase();
@@ -44,6 +45,9 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
   const chars = [...text];
   b.chapter();
   b.page('sha.goal', [`"${text}"`]);
+  basics(b, ['bit', 'hex', 'xor', 'rotate', 'mod']);
+  b.chapter();
+  b.page('sha.plan');
   b.page('sha.bytes', chars.slice(0, 32).map((c) => `'${c}' → ${utf8Bytes(c).map((x) => `${x} = ${h2(x)} = ${bin(x, 8)}`).join(', ')}`));
   const data = [...bytes, 0x80];
   b.page('sha.one', [`${h2(0x80)} = 10000000`], [{ cells: chunk(data.map(h2), 8), hot: [[Math.floor(bytes.length / 8), bytes.length % 8]], small: true }]);
@@ -63,6 +67,7 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
     b.chapter('lesson.sha.block', { n: n + 1, total });
     b.page('sha.init', H.map((x, i) => `${names[i]} = ${h8(x)}`));
     let v = H.slice();
+    b.page('sha.roundPlan');
     for (let t = 0; t < 64; t++) {
       b.chapter('lesson.sha.round', { n: t + 1 });
       const [A, B, C, D, E, F, G, Hh] = v;
@@ -73,6 +78,7 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
         w[t] = ((q[0] << 24) | (q[1] << 16) | (q[2] << 8) | q[3]) >>> 0;
         b.page('sha.word', [`${q.map(h2).join(' ')} → W${t} = ${h8(w[t])}`, bin(w[t])], undefined, { t });
       } else {
+        if (t === 16) b.page('sha.whyNew');
         const x = w[t - 15];
         const y = w[t - 2];
         const s0 = (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) >>> 0;
@@ -98,6 +104,7 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
       b.page('sha.shift', [`a = T1 + T2 = ${h8(v[0])}`, `e = d + T1 = ${h8(v[4])}`], [regs([0, 4])]);
     }
     b.chapter('lesson.sha.block', { n: n + 1, total });
+    b.page('sha.recap');
     v.forEach((x, i) => {
       const sum = (H[i] + x) >>> 0;
       b.page('sha.add', [`${h8(H[i])} + ${h8(x)} = ${h8(sum)}`], undefined, { name: names[i] });
@@ -122,21 +129,24 @@ export function buildLesson(id: MethodId, p: RunParams, steps: Step[], output: s
   if (id === 'sha256') {
     shaLesson(b, p.text);
   } else {
-    b.chapter();
-    b.page(`${id}.goal`, [p.text].filter(Boolean));
     const block = steps.find((s) => s.key === 'steps.detail.block');
-    if (id === 'aes' && block?.lines) {
-      const input = hexToBytes(block.lines[0], 'errors.aesKeyLength');
-      b.page('aes.grid', [block.lines[0]], [{ cells: [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => h2(input[r + 4 * c]))) }]);
-      b.append(buildVisuals(id, p)); // round keys first, they are needed below
-      b.append(buildFrames(block.details ?? []));
-    } else if (id === 'blowfish' && block) {
-      b.page('blowfish.split', block.lines ?? []);
-      b.append(traceVisuals(id, steps));
+    if (id === 'blowfish' && block?.lines) {
+      blowfishLesson(b, p, block.lines[0]);
+    } else if (id === 'elgamal') {
+      elgamalLesson(b, p);
     } else {
-      if (id === 'rsa') rsaIntro(b, p);
-      if (id === 'elgamal') b.page('elgamal.keys', steps[0]?.lines ?? []);
-      b.append(buildVisuals(id, p));
+      b.chapter();
+      b.page(`${id}.goal`, [p.text].filter(Boolean));
+      if (id === 'aes' && block?.lines) {
+        const input = hexToBytes(block.lines[0], 'errors.aesKeyLength');
+        b.page('aes.grid', [block.lines[0]], [{ cells: [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => h2(input[r + 4 * c]))) }]);
+        b.page('aes.keys');
+        b.append(buildVisuals(id, p)); // round keys first, they are needed below
+        aesRounds(b, buildFrames(block.details ?? []));
+      } else {
+        if (id === 'rsa') rsaIntro(b, p);
+        b.append(buildVisuals(id, p));
+      }
     }
   }
   b.chapter();

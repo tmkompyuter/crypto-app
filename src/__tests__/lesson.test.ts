@@ -38,3 +38,21 @@ test('playfair decrypt lesson and blowfish demo lesson', () => {
   const demo = methodById('blowfish')!.run(q);
   expect(buildLesson('blowfish', q, demo.steps, demo.output).length).toBeGreaterThan(20);
 });
+
+test('blowfish lesson reaches the real output, with and without key, both ways', () => {
+  for (const [key, decrypt] of [['', false], ['0011223344556677', false], ['0011223344556677', true]] as const) {
+    const p: any = { ...base, text: '0123456789ABCDEF', key, decrypt, hexInput: true };
+    const res = methodById('blowfish')!.run(p);
+    const pages = buildLesson('blowfish', p, res.steps, res.output);
+    expect(pages.find((f) => f.step.key === 'lesson.bf.join')!.lines[0]).toBe(res.output);
+  }
+});
+
+test('elgamal lesson encrypts to the real output and opens it again', () => {
+  const p: any = { ...base, text: '100', matrix: ['467', '2', '127', '213'] };
+  const res = methodById('elgamal')!.run(p);
+  const pages = buildLesson('elgamal', p, res.steps, res.output);
+  const sent = pages.find((f) => f.step.key === 'lesson.elg.send')!.lines[0];
+  expect(sent.endsWith(`(${res.output})`)).toBe(true);
+  expect(pages.find((f) => f.step.key === 'lesson.elg.m2')!.lines[1]).toBe('m = 100');
+});
