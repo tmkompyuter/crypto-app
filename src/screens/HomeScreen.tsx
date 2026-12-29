@@ -35,6 +35,12 @@ export default function HomeScreen({
         <Subtitle>{t('common.alphabetNote')}</Subtitle>
       </Card>
 
+      <Card style={{ borderColor: palette.primary }}>
+        <Title>{t('common.lessons')}</Title>
+        <Subtitle>{t('common.lessons.desc')}</Subtitle>
+        <Button title={t('common.animate')} onPress={() => navigation.navigate('Lessons')} />
+      </Card>
+
       <Subtitle>{t('home.chooseCategory')}</Subtitle>
 
       {CATEGORIES.map((cat) => (

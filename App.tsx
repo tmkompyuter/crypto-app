@@ -1,3 +1,5 @@
+import StepsScreen from './src/screens/StepsScreen';
+import LessonsScreen from './src/screens/LessonsScreen';
 import { methodById } from './src/methods/defs';
 import AnimationScreen from './src/screens/AnimationScreen';
 import React from 'react';
@@ -52,6 +54,8 @@ function Navigator() {
           component={MethodScreen}
           options={({ route }) => ({ title: translate(lang, methodById(route.params.id)!.titleKey) })}
         />
+        <Stack.Screen name="Steps" component={StepsScreen} options={{ title: translate(lang, 'common.showSteps') }} />
+        <Stack.Screen name="Lessons" component={LessonsScreen} options={{ title: translate(lang, 'common.lessons') }} />
         <Stack.Screen name="Animate" component={AnimationScreen} options={{ title: translate(lang, 'common.lesson') }} />
         <Stack.Screen
           name="NoKey"

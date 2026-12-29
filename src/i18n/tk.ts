@@ -504,6 +504,8 @@ const tk: Dict = {
   'lesson.elg.keys': '1. Açar ýasamak',
   'lesson.elg.lock': '2. Şifrlemek',
   'lesson.elg.opening': '3. Açmak',
+  'common.lessons': 'Sapaklar',
+  'common.lessons.desc': 'Usuly saýlaň we ony mysalda noldan, sahypama-sahypa öwreniň.',
 };
 
 export default tk;

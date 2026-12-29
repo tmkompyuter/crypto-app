@@ -503,6 +503,8 @@ const en = {
   'lesson.elg.keys': '1. Making the keys',
   'lesson.elg.lock': '2. Encrypting',
   'lesson.elg.opening': '3. Decrypting',
+  'common.lessons': 'Lessons',
+  'common.lessons.desc': 'Choose a method and learn it from zero, one page at a time, on an example.',
 };
 
 export default en;

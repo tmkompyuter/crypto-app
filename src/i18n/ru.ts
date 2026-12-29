@@ -504,6 +504,8 @@ const ru: Dict = {
   'lesson.elg.keys': '1. Создание ключей',
   'lesson.elg.lock': '2. Шифрование',
   'lesson.elg.opening': '3. Расшифрование',
+  'common.lessons': 'Уроки',
+  'common.lessons.desc': 'Выберите метод и изучите его с нуля, страница за страницей, на примере.',
 };
 
 export default ru;

@@ -48,6 +48,7 @@ function shaLesson(b: ReturnType<typeof book>, text: string) {
   basics(b, ['bit', 'hex', 'xor', 'rotate', 'mod']);
   b.chapter();
   b.page('sha.plan');
+  b.chapter();
   b.page('sha.bytes', chars.slice(0, 32).map((c) => `'${c}' → ${utf8Bytes(c).map((x) => `${x} = ${h2(x)} = ${bin(x, 8)}`).join(', ')}`));
   const data = [...bytes, 0x80];
   b.page('sha.one', [`${h2(0x80)} = 10000000`], [{ cells: chunk(data.map(h2), 8), hot: [[Math.floor(bytes.length / 8), bytes.length % 8]], small: true }]);

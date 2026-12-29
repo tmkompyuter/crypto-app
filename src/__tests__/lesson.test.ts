@@ -1,3 +1,4 @@
+import { toSteps } from '../animation/summary';
 import { buildLesson } from '../animation/lesson';
 import { METHODS, methodById } from '../methods/defs';
 
@@ -55,4 +56,18 @@ test('elgamal lesson encrypts to the real output and opens it again', () => {
   const sent = pages.find((f) => f.step.key === 'lesson.elg.send')!.lines[0];
   expect(sent.endsWith(`(${res.output})`)).toBe(true);
   expect(pages.find((f) => f.step.key === 'lesson.elg.m2')!.lines[1]).toBe('m = 100');
+});
+
+test('show steps keeps the order and merges animation frames', () => {
+  for (const m of METHODS) {
+    const e = m.example;
+    const p: any = { ...base, text: e.text, key: e.key ?? '', number: e.number ?? '', matrix: e.matrix ?? base.matrix,
+      rsa: e.rsa ? { ...base.rsa, ...e.rsa, message: e.text } : base.rsa };
+    const res = m.run(p);
+    const frames = buildLesson(m.id, p, res.steps, res.output);
+    const steps = toSteps(frames);
+    expect(steps[steps.length - 1].details![0].lines![0]).toBe(res.output);
+    expect(steps.reduce((n, s) => n + s.details!.length, 0)).toBeLessThanOrEqual(frames.length);
+    expect(steps.some((s) => s.key === 'lesson.basic')).toBe(false);
+  }
 });

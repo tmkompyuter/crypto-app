@@ -352,9 +352,9 @@ export default function MethodScreen({
           ) : null}
           <WarningList warnings={result.warnings as Warning[] | undefined} />
           <Button
-            title={t('common.animate')}
+            title={t('common.showSteps')}
             onPress={() =>
-              navigation.navigate('Animate', {
+              navigation.navigate('Steps', {
                 title: t(method.titleKey),
                 steps: result.steps,
                 id: method.id,
